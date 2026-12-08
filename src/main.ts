@@ -111,7 +111,7 @@ export class App {
   const targets=card.type==='horizontal'?tripleCells(cell,'row'):card.type==='vertical'?tripleCells(cell,'column'):card.type==='double'?[cell,this.selected2!]:[cell];
   let hit=false,won=false;
   for(const target of targets){const r=fireCells(this.players[player],this.players[opponent],[target]);if(r.fired.length){this.lastShot={player,cell:target};hit=hit||this.players[player].shots[target]===true;won=r.won;}
-   const mine=this.mines[player];if(r.fired.length&&mine&&!won){mine.remaining--;if(mine.remaining<=0){const blast=fireCells(this.players[mine.owner],this.players[player],blastCells(mine.cell));for(const c of blast.fired){this.lastShot={player,cell:c};hit=hit||this.players[player].shots[c]===true;}this.mines[player]=null;won=blast.won;this.result='Mine detonated!';}}
+   const mine=this.mines[player];if(r.fired.length&&mine&&!won){mine.remaining--;if(mine.remaining<=0){const blast=fireCells(this.players[mine.owner],this.players[player],blastCells(mine.cell));for(const c of blast.fired){this.lastShot={player:mine.owner,cell:c};hit=hit||this.players[mine.owner].shots[c]===true;}this.mines[player]=null;won=blast.won;this.result='Mine detonated!';}}
    if(won)break;
   }
   this.sound.play(hit);this.hintActivated=false;this.hints[player]=null;if(won){this.phase='finished';this.winnerOpen=true;this.result=this.name(player)+' won!';}else{if(!this.result.startsWith('Mine detonated'))this.result=this.name(player)+(hit?' hit!':' missed.');this.advanceTurn();}this.save();
