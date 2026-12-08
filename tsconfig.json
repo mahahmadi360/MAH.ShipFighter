@@ -10,7 +10,8 @@
       "ES2022",
       "DOM"
     ],
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
   },
   "angularCompilerOptions": {
     "strictTemplates": true
