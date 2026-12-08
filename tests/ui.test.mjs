@@ -105,6 +105,8 @@ test('mine detonates on zero and applies a 3x3 blast',async()=>{
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
  assert.equal(saved.mines[1],null);
  assert.deepEqual(Object.keys(saved.players[0].shots).sort(),['44','45','46','54','55','56','64','65','66']);
+ assert.deepEqual(Object.keys(saved.mineImpacts[1]).sort(),['44','45','46','54','55','56','64','65','66'],'the blast must be rendered on the board where the mine detonated');
+ assert.equal(await page.locator('.playfield.player-two .cell.hit,.playfield.player-two .cell.miss').count(),9,'all nine blast cells must appear on the victim board');
  await context.close();
 });
 
