@@ -1,4 +1,4 @@
-import type {Player} from './engine';
+import type {Player} from './engine.ts';
 import {cells} from './engine';
 
 export type CardType='single'|'block'|'mine'|'horizontal'|'vertical'|'double'|'hint';
