@@ -7,6 +7,7 @@ import {HitSound} from './hit-sound';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {version as appVersion} from '../package.json';
 import {cells,fleet,valid,shoot,randomFleet,Ship,Player,heading,bounds,positions,canPlace,inBounds,fleetValid,rotateShip,moveShip} from './engine';
+import {Card,drawCard,cardTitle,cardDescription,blastCells,tripleCells,hintFor,fireCells,Mine,Hint} from './cards';
 @Component({selector:'app-root',standalone:true,imports:[ShotIcon],template:`
 <div class="app" [class.red]="active===1">
 <header><a class="brand" href="./">SHIP<span>FIGHTER</span><small class="app-version" aria-label="Application version">{{version}}</small></a><div class="header-actions">@if(updateAvailable){<button class="sound-toggle" aria-label="Load latest version" title="Update available" (click)="loadUpdate()">↻</button>}@if(installPrompt){<button class="sound-toggle" aria-label="Install Ship Fighter" title="Install app" (click)="installApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg></button>}<button class="sound-toggle" (click)="sound.toggle()" [attr.aria-label]="sound.enabled?'Mute sound':'Enable sound'" [attr.aria-pressed]="sound.enabled" [attr.data-audio-status]="sound.status" [title]="sound.error||(sound.enabled?'Sound on':'Sound off')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/>@if(sound.enabled){<path d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/>}@else{<path d="m17 9 5 6m0-6-5 6"/>}</svg></button><button class="reset" aria-label="New Game" title="New Game" (click)="restart=true">↻ <span class="reset-label">New Game</span></button></div></header>
@@ -49,7 +50,7 @@ export class App {
  installApp(){const prompt=this.installPrompt;if(!prompt)return;this.installPrompt=null;void prompt.prompt().then(()=>prompt.userChoice).catch(()=>{}).finally(()=>this.cd.markForCheck());}
  loadUpdate(){window.location.reload();}
  letters='ABCDEFGHIJ'.split('');numbers=Array.from({length:10},(_,i)=>i);grid=Array.from({length:100},(_,i)=>i);
- players:Player[]=[{ships:fleet(),shots:{}},{ships:fleet(),shots:{}}];active=0;phase:'setup'|'battle'|'finished'='setup';handoff=true;restart=false;winnerOpen=false;selected:number|null=null;selectedShip:number|null=null;result='';notice='';ghost:number[]=[];ghostValid=true;
+ players:Player[]=[{ships:fleet(),shots:{}},{ships:fleet(),shots:{}}];cards:Card[]=[{type:'single'},{type:'single'}];card:Card|null=null;selected2:number|null=null;mines:(Mine&{owner:number}|null)[]=[null,null];hint:Hint|null=null;blocking=false;private blockTimer?:ReturnType<typeof setTimeout>;active=0;phase:'setup'|'battle'|'finished'='setup';handoff=true;restart=false;winnerOpen=false;selected:number|null=null;selectedShip:number|null=null;result='';notice='';ghost:number[]=[];ghostValid=true;
  lastShot:{player:number;cell:number}|null=null;
  sound=new HitSound(()=>this.cd.markForCheck());
  drag:{id:number;x:number;y:number;offset:number;moved:boolean;candidate:Ship|null}|null=null;suppress=false;
@@ -72,6 +73,8 @@ export class App {
  shipValid(ship:Ship){return valid(ship,this.players[this.active].ships);}
  overlap(c:number){return this.players[this.active].ships.filter(s=>cells(s).includes(c)).length>1;}
  hasShot(p:number,c:number){return Object.hasOwn(this.players[p].shots,c);}
+ get canAct(){return this.card?.type==='double'?this.selected!==null&&this.selected2!==null:this.selected!==null;}
+ cardTitle=cardTitle;cardDescription=cardDescription;
  choose(c:number,p=this.active){if(this.suppress){this.suppress=false;return;}if(this.handoff||p!==this.active||this.phase==='finished')return;if(this.phase==='setup'){const id=this.occupant(c);if(id!==undefined){this.selectedShip=id;const s=this.players[this.active].ships[id];this.place(rotateShip(s,c));}else if(this.selectedShip!==null){this.place(moveShip(this.players[this.active].ships[this.selectedShip],Math.floor(c/10),c%10));}}else if(!Object.hasOwn(this.players[this.active].shots,c))this.selected=c;}
  place(ship:Ship){if(canPlace(ship)){this.players[this.active].ships[ship.id]=ship;this.notice='';this.save();}else this.notice='Keep at least one ship cell inside the grid.';}
  begin(e:PointerEvent,c:number){
@@ -94,19 +97,25 @@ export class App {
  }
  cancelDrag(){this.drag=null;this.ghost=[];}
  shuffle(){this.players[this.active].ships=randomFleet();this.selectedShip=null;this.notice='';this.save();}
- ready(){if(!this.canConfirmFleet)return;void this.sound.unlock();this.selectedShip=null;this.notice='';if(this.active===0)this.active=1;else{this.active=0;this.phase='battle';}this.handoff=this.phase==='setup';this.nameDraft=this.playerNames[this.active];this.save();}
+ ready(){if(!this.canConfirmFleet)return;void this.sound.unlock();this.selectedShip=null;this.notice='';if(this.active===0)this.active=1;else{this.active=0;this.phase='battle';}this.handoff=this.phase==='setup';if(this.phase==='battle'){this.cards=[drawCard(),drawCard()];this.card=this.cards[this.active];}this.nameDraft=this.playerNames[this.active];this.save();}
  reveal(){void this.sound.unlock();this.playerNames[this.active]=playerLabel(this.nameDraft,this.active);this.save();this.handoff=false;if(this.phase==='finished')this.winnerOpen=true;}
  fire(){
-  if(this.selected===null||this.phase!=='battle'||this.handoff||this.restart)return;
-  const player=this.active,cell=this.selected;
-  const r=shoot(this.players[player],this.players[1-player],cell);if(!r)return;
-  this.lastShot={player,cell};this.selected=null;
-  this.result=this.name(player)+(r.hit?' hit!':' missed.');
-  this.sound.play(r.hit);
-  if(r.won){this.phase='finished';this.winnerOpen=true;}else this.active=1-player;
-  this.save();
+  if(!this.canAct||this.phase!=='battle'||this.handoff||this.restart||this.blocking||!this.card)return;
+  const player=this.active,opponent=1-player,card=this.card,cell=this.selected!;
+  this.selected=null;this.selected2=null;this.hint=null;
+  if(card.type==='block'){this.blocking=true;this.result='Blocked for 3 seconds.';this.blockTimer=setTimeout(()=>{this.blocking=false;this.advanceTurn();this.cd.markForCheck();},3000);this.save();return;}
+  if(card.type==='mine'){if(Object.hasOwn(this.players[opponent].shots,cell))return;this.mines[opponent]={cell,remaining:4,owner:player};this.result='Mine planted.';this.advanceTurn();this.save();return;}
+  if(card.type==='hint'){this.hint=hintFor(this.players[opponent],this.players[player].shots);this.result=this.hint?'Intel: hidden ship cell in '+(this.hint.axis==='row'?'row '+(this.hint.value+1):'column '+this.letters[this.hint.value]):'No hidden ship cells remain.';this.advanceTurn();this.save();return;}
+  const targets=card.type==='horizontal'?tripleCells(cell,'row'):card.type==='vertical'?tripleCells(cell,'column'):card.type==='double'?[cell,this.selected2!]:[cell];
+  let hit=false,won=false;
+  for(const target of targets){const r=fireCells(this.players[player],this.players[opponent],[target]);if(r.fired.length){this.lastShot={player,cell:target};hit=hit||this.players[player].shots[target]===true;won=r.won;}
+   const mine=this.mines[player];if(mine&&!won){mine.remaining--;if(mine.remaining<=0){const blast=fireCells(this.players[player],this.players[mine.owner],blastCells(mine.cell));for(const c of blast.fired){this.lastShot={player,cell:c};hit=hit||this.players[player].shots[c]===true;}this.mines[player]=null;won=blast.won;this.result='Mine detonated!';}}
+   if(won)break;
+  }
+  this.sound.play(hit);if(won){this.phase='finished';this.winnerOpen=true;this.result=this.name(player)+' won!';}else{if(!this.result.startsWith('Mine detonated'))this.result=this.name(player)+(hit?' hit!':' missed.');this.advanceTurn();}this.save();
  }
- ngOnDestroy(){window.removeEventListener('resize',this.syncViewport);window.visualViewport?.removeEventListener('resize',this.syncViewport);this.sound.close();this.updateSubscription?.unsubscribe();window.removeEventListener('beforeinstallprompt',this.onInstall);window.removeEventListener('appinstalled',this.onInstalled);}
- newGame(){this.nameDraft=this.playerNames[0];this.lastShot=null;this.players=[{ships:fleet(),shots:{}},{ships:fleet(),shots:{}}];this.active=0;this.phase='setup';this.handoff=true;this.restart=false;this.winnerOpen=false;this.selected=null;this.selectedShip=null;this.result='';this.notice='';this.cancelDrag();this.save();}
+ private advanceTurn(){this.active=1-this.active;this.selected=null;this.selected2=null;this.card=drawCard();this.cards[this.active]=this.card;this.hint=null;this.save();}
+ ngOnDestroy(){window.removeEventListener('resize',this.syncViewport);window.visualViewport?.removeEventListener('resize',this.syncViewport);this.sound.close();if(this.blockTimer)clearTimeout(this.blockTimer);this.updateSubscription?.unsubscribe();window.removeEventListener('beforeinstallprompt',this.onInstall);window.removeEventListener('appinstalled',this.onInstalled);}
+ newGame(){this.nameDraft=this.playerNames[0];this.lastShot=null;this.players=[{ships:fleet(),shots:{}},{ships:fleet(),shots:{}}];this.active=0;this.phase='setup';this.handoff=true;this.restart=false;this.winnerOpen=false;this.selected=null;this.selected2=null;this.card=null;this.cards=[{type:'single'},{type:'single'}];this.mines=[null,null];this.hint=null;this.blocking=false;if(this.blockTimer)clearTimeout(this.blockTimer);this.selectedShip=null;this.result='';this.notice='';this.cancelDrag();this.save();}
 }
 bootstrapApplication(App,{providers:[provideServiceWorker('ngsw-worker.js',{enabled:!isDevMode(),registrationStrategy:'registerImmediately'})]}).catch(console.error);
