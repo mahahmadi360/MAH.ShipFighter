@@ -22,7 +22,7 @@ import {Card,drawCard,cardTitle,cardDescription,blastCells,tripleCells,hintFor,f
 </div><aside class="card-slot"><div class="game-card" [class.special-card]="(p===active?card:cards[p])?.type!=='single'"><span class="card-kicker">{{p===active?'YOUR CARD':'NEXT CARD'}}</span><strong>{{cardTitle(p===active?(card??{type:'single'}):cards[p])}}</strong><span>{{cardDescription(p===active?(card??{type:'single'}):cards[p])}}</span></div></aside></section>}
 <div class="controls">
 @if(phase==='setup'){<button class="secondary" (click)="shuffle()" aria-label="Randomize fleet">⇄</button><button class="primary" [disabled]="!canConfirmFleet" (click)="ready()">Confirm fleet</button>}
-@else{<button class="primary" [disabled]="selected===null||phase==='finished'" (click)="fire()">{{phase==='finished'?name(active)+' won!':blocking?'Blocked…':'Confirm shot'}}</button>}
+@else{<button class="primary" [disabled]="!canAct||phase==='finished'||handoff||blocking" (click)="fire()">{{phase==='finished'?name(active)+' won!':blocking?'Blocked…':'Confirm shot'}}</button>}
 </div>
 <div class="legend">@if(phase==='setup'&&!canConfirmFleet){<span class="placement-warning" role="status">Fix overlaps and keep ships inside the grid</span>}@else{<span><i class="legend-ship"></i>{{phase==='finished'?'Ships revealed':phase==='setup'?'Ship':'Uncharted'}}</span><span>@if(phase==='finished'){<i class="legend-damage"></i>}@else{<shot-icon kind="hit"/>}Hit</span><span><shot-icon kind="miss"/>Miss</span>}</div>
 <span class="sr-only" aria-live="polite">{{result}}</span>@if(sound.error){<div class="audio-error" role="status">{{sound.error}}</div>}
@@ -114,7 +114,7 @@ export class App {
   }
   this.sound.play(hit);if(won){this.phase='finished';this.winnerOpen=true;this.result=this.name(player)+' won!';}else{if(!this.result.startsWith('Mine detonated'))this.result=this.name(player)+(hit?' hit!':' missed.');this.advanceTurn();}this.save();
  }
- private advanceTurn(){this.active=1-this.active;this.selected=null;this.selected2=null;this.card=drawCard();this.cards[this.active]=this.card;this.hint=null;this.save();}
+ private advanceTurn(){const previous=this.active;this.active=1-this.active;this.selected=null;this.selected2=null;this.card=this.cards[this.active];this.cards[previous]=drawCard();this.hint=null;this.save();}
  ngOnDestroy(){window.removeEventListener('resize',this.syncViewport);window.visualViewport?.removeEventListener('resize',this.syncViewport);this.sound.close();if(this.blockTimer)clearTimeout(this.blockTimer);this.updateSubscription?.unsubscribe();window.removeEventListener('beforeinstallprompt',this.onInstall);window.removeEventListener('appinstalled',this.onInstalled);}
  newGame(){this.nameDraft=this.playerNames[0];this.lastShot=null;this.players=[{ships:fleet(),shots:{}},{ships:fleet(),shots:{}}];this.active=0;this.phase='setup';this.handoff=true;this.restart=false;this.winnerOpen=false;this.selected=null;this.selected2=null;this.card=null;this.cards=[{type:'single'},{type:'single'}];this.mines=[null,null];this.hint=null;this.blocking=false;if(this.blockTimer)clearTimeout(this.blockTimer);this.selectedShip=null;this.result='';this.notice='';this.cancelDrag();this.save();}
 }
