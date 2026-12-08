@@ -115,7 +115,7 @@ export class App {
   const player=this.active,opponent=1-player,card=this.card,cell=this.selected??-1;
   this.result='';this.selected=null;this.selected2=null;
   if(card.type==='block'){this.blocking=true;this.result='Blocked for 3 seconds.';this.blockTimer=setTimeout(()=>{this.blocking=false;this.advanceTurn();this.cd.markForCheck();},3000);this.save();return;}
-  if(card.type==='mine'){if(cell<0||Object.hasOwn(this.players[opponent].shots,cell))return;this.mines[opponent]={cell,remaining:4,owner:player};this.result='Mine planted.';this.advanceTurn();this.save();return;}
+  if(card.type==='mine'){if(cell<0||Object.hasOwn(this.players[opponent].shots,cell))return;this.mines[opponent]={cell,remaining:5,owner:player};this.result='Mine planted.';this.advanceTurn();this.save();return;}
   
   const targets=card.type==='horizontal'?tripleCells(cell,'row'):card.type==='vertical'?tripleCells(cell,'column'):card.type==='double'?[cell,this.selected2!]:[cell];
   let hit=false,won=false;
