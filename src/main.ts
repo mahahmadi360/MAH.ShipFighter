@@ -115,7 +115,7 @@ export class App {
   }
   this.sound.play(hit);if(won){this.phase='finished';this.winnerOpen=true;this.result=this.name(player)+' won!';}else{if(!this.result.startsWith('Mine detonated'))this.result=this.name(player)+(hit?' hit!':' missed.');this.advanceTurn();}this.save();
  }
- private advanceTurn(){const previous=this.active;this.active=1-this.active;this.selected=null;this.selected2=null;this.card=this.cards[this.active];this.cards[previous]=drawCard();this.hints=[null,null];this.save();}
+ private advanceTurn(){const previous=this.active;this.active=1-this.active;this.selected=null;this.selected2=null;this.card=this.cards[this.active];this.cards[previous]=drawCard();this.save();}
  ngOnDestroy(){window.removeEventListener('resize',this.syncViewport);window.visualViewport?.removeEventListener('resize',this.syncViewport);this.sound.close();if(this.blockTimer)clearTimeout(this.blockTimer);this.updateSubscription?.unsubscribe();window.removeEventListener('beforeinstallprompt',this.onInstall);window.removeEventListener('appinstalled',this.onInstalled);}
  newGame(){this.nameDraft=this.playerNames[0];this.lastShot=null;this.players=[{ships:fleet(),shots:{}},{ships:fleet(),shots:{}}];this.active=0;this.phase='setup';this.handoff=true;this.restart=false;this.winnerOpen=false;this.selected=null;this.selected2=null;this.card=null;this.cards=[{type:'single'},{type:'single'}];this.mines=[null,null];this.hints=[null,null];this.blocking=false;if(this.blockTimer)clearTimeout(this.blockTimer);this.selectedShip=null;this.result='';this.notice='';this.cancelDrag();this.save();}
 }
