@@ -1,5 +1,5 @@
-import type {Player} from './engine.ts';
-import {cells} from './engine.ts';
+import type {Player} from './engine';
+const shipCells=(ship:Player['ships'][number]):number[]=>{const direction=ship.direction??(ship.vertical?1:0);const vectors=[[0,1],[1,0],[0,-1],[-1,0]] as const;const [dy,dx]=vectors[direction];return Array.from({length:ship.size},(_,n)=>({row:ship.row+dy*n,col:ship.col+dx*n})).filter(p=>p.row>=0&&p.row<10&&p.col>=0&&p.col<10).map(p=>p.row*10+p.col);};
 
 export type CardType='single'|'block'|'mine'|'horizontal'|'vertical'|'double'|'hint';
 export type Card={type:CardType};
@@ -30,7 +30,7 @@ export function tripleCells(center:number,axis:'row'|'column'):number[]{
   return (axis==='row'?[col-1,col,col+1].filter(x=>x>=0&&x<10).map(x=>row*10+x):[row-1,row,row+1].filter(y=>y>=0&&y<10).map(y=>y*10+col));
 }
 export function hintFor(defender:Player,shots:Record<number,boolean>,random:()=>number=Math.random):Hint|null{
-  const hidden=defender.ships.flatMap(cells).filter(cell=>!Object.hasOwn(shots,cell));
+  const hidden=defender.ships.flatMap(shipCells).filter(cell=>!Object.hasOwn(shots,cell));
   if(!hidden.length)return null;
   const cell=hidden[Math.floor(random()*hidden.length)],row=Math.floor(cell/10),col=cell%10;
   return random()<0.5?{axis:'row',value:row}:{axis:'column',value:col};
@@ -39,7 +39,7 @@ export function fireCells(attacker:Player,defender:Player,targets:number[]):{fir
   const fired:number[]=[];
   for(const cell of [...new Set(targets)]){
     if(!Number.isInteger(cell)||cell<0||cell>99||Object.hasOwn(attacker.shots,cell))continue;
-    const hit=defender.ships.some(ship=>cells(ship).includes(cell));
+    const hit=defender.ships.some(ship=>shipCells(ship).includes(cell));
     attacker.shots[cell]=hit;fired.push(cell);
   }
   return {fired,won:defender.ships.flatMap(cells).every(cell=>attacker.shots[cell]===true)};
