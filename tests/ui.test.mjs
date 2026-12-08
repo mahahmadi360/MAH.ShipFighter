@@ -80,6 +80,8 @@ test('mine is selectable on opponent grid and plants with a five-shot fuse',asyn
  await confirm(page).click();
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
  assert.deepEqual(saved.mines[1],{cell:0,remaining:5,owner:0});
+ assert.equal(await page.locator('.playfield.player-two .mine-count').count(),1,'the planted mine must be rendered on the defender board');
+ assert.equal(await page.locator('.playfield:not(.player-two) .mine-count').count(),0,'the attacker board must not display the mine');
  await context.close();
 });
 
@@ -140,7 +142,8 @@ test('hint is visible immediately, but does not restrict the shot to its line',a
 test('block card changes Confirm shot to Pass and passes the turn',async()=>{
  const {page,context}=await openGame('block');
  assert.equal(await confirm(page).innerText(),'Pass');
- assert.equal(await confirm(page).isEnabled(),true);
+ assert.equal(await page.locator('.playfield.current .cell.target').count(),0,'Block must not require a cell selection');
+ assert.equal(await confirm(page).isEnabled(),true,'Pass must be enabled immediately when the Block turn begins');
  await confirm(page).click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')).active===1,null,{timeout:5000});
  await context.close();
