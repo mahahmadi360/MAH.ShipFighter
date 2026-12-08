@@ -83,6 +83,18 @@ test('mine is selectable on opponent grid and plants with a five-shot fuse',asyn
  await context.close();
 });
 
+test('mine cannot be planted on a cell already fired at by its owner',async()=>{
+ const {page,context}=await openGame('mine','single',{players:[{ships:ships(),shots:{0:false}},{ships:ships(),shots:{}}]});
+ assert.equal(await cell(page,'.playfield.player-two','A1').isDisabled(),true);
+ assert.equal(await cell(page,'.playfield.player-two','B1').isDisabled(),false);
+ await cell(page,'.playfield.player-two','B1').click();
+ assert.equal(await confirm(page).isEnabled(),true);
+ await confirm(page).click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
+ assert.equal(saved.mines[1].cell,1);
+ await context.close();
+});
+
 test('mine detonates on zero and applies a 3x3 blast',async()=>{
  const {page,context}=await openGame('single','single',{active:1,mines:[null,{cell:55,remaining:1,owner:0}]});
  await cell(page,'.playfield.current','A1').click();
