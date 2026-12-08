@@ -42,7 +42,20 @@ Player 1 starts. Select an unmarked cell on your active grid, then press **Confi
 
 Both grids stay visible and show each player’s shots at the opposing fleet. They sit beside each other on a large screen and stack vertically on a phone. The active player’s grid grows larger, and the page background turns **blue for Player 1** or **red for Player 2**. Unhit enemy ships stay hidden.
 
-### 3. Sink the whole fleet
+### 3. Tactical cards
+
+At the start of battle, each player receives a random card for their turn. **80% of draws are a normal single shot**; the remaining **20% are special cards**, with all six special types equally likely. Cards are drawn independently, so repeats and streaks are possible.
+
+- **Block:** wait 3 seconds, then the turn passes.
+- **Mine:** plant a mine on any not-yet-fired cell of the opponent's grid. It stays hidden and detonates after that player makes four shots. The blast affects the centre cell and all eight surrounding cells; previously fired cells and positions beyond the board are ignored.
+- **Horizontal triple:** fire at the selected cell and its immediate left and right neighbours.
+- **Vertical triple:** fire at the selected cell and its immediate upper and lower neighbours.
+- **Double shot:** choose two different cells.
+- **Recon hint:** the game chooses a hidden enemy ship cell at random and highlights only its row or column, never the exact cell.
+
+The active player's grid is larger, with their current card beside it. The other player's smaller grid shows their next-card preview. The existing **Confirm shot** button performs the action specified by the current card.
+
+### 4. Sink the whole fleet
 
 The first player to hit **all 17 cells** of the opposing fleet wins. Choose **View results** to reveal both opposing fleets on the targeting grids, including the cells the losing player never found. Each complete hull keeps its outline; pale markings inside the hull show which individual cells were hit. Want a rematch? Press **New Game** and confirm the restart.
 
