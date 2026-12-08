@@ -93,6 +93,22 @@ test('mine detonates on zero and applies a 3x3 blast',async()=>{
  await context.close();
 });
 
+test('mine countdown drops by one after each incoming shot',async()=>{
+ const {page,context}=await openGame('single','single',{active:1,mines:[null,{cell:55,remaining:5,owner:0}]});
+ await cell(page,'.playfield.current','A1').click();
+ await confirm(page).click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
+ assert.equal(saved.mines[1].remaining,4);
+ await context.close();
+});
+
+test('card face contains only its icon and title',async()=>{
+ const {page,context}=await openGame('single');
+ assert.equal((await page.locator('.game-card').innerText()).trim(),'Single shot');
+ assert.equal(await page.locator('.game-card .card-kicker,.game-card>span').count(),0);
+ await context.close();
+});
+
 test('hint is visible immediately, but does not restrict the shot to its line',async()=>{
  const {page,context}=await openGame('single','hint');
  await cell(page,'.playfield.current','A1').click();
