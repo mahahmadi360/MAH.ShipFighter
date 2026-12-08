@@ -111,6 +111,6 @@ test('block card changes Confirm shot to Pass and passes the turn',async()=>{
  assert.equal(await confirm(page).innerText(),'Pass');
  assert.equal(await confirm(page).isEnabled(),true);
  await confirm(page).click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')).active===1,{timeout:5000});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')).active===1,null,{timeout:5000});
  await context.close();
 });
