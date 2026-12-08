@@ -42,5 +42,5 @@ export function fireCells(attacker:Player,defender:Player,targets:number[]):{fir
     const hit=defender.ships.some(ship=>shipCells(ship).includes(cell));
     attacker.shots[cell]=hit;fired.push(cell);
   }
-  return {fired,won:defender.ships.flatMap(cells).every(cell=>attacker.shots[cell]===true)};
+  return {fired,won:defender.ships.flatMap(shipCells).every(cell=>attacker.shots[cell]===true)};
 }
