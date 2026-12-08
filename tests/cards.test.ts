@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {fleet,cells} from '../src/engine.ts';
 import {drawCard,blastCells,tripleCells,hintFor,fireCells} from '../src/cards.ts';
 
-test('card draw uses 80% normal and equal special buckets',()=>{
- assert.deepEqual(drawCard(()=>0.79),{type:'single'});
+test('card draw uses 70% normal and equal special buckets',()=>{
+ assert.deepEqual(drawCard(()=>0.69),{type:'single'});
  const expected=['block','mine','horizontal','vertical','double','hint'];
  for(let i=0;i<expected.length;i++){
-  const values=[0.8,(i+0.1)/6];let n=0;
+  const values=[0.7,(i+0.1)/6];let n=0;
   assert.deepEqual(drawCard(()=>values[n++]??0),{type:expected[i]});
  }
 });
