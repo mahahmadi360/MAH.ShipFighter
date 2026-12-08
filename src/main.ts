@@ -6,7 +6,7 @@ import {playerLabel} from './player-names';
 import {HitSound} from './hit-sound';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {version as appVersion} from '../package.json';
-import {cells,fleet,valid,shoot,randomFleet,Ship,Player,heading,bounds,positions,canPlace,inBounds,fleetValid,rotateShip,moveShip} from './engine';
+import {cells,fleet,valid,randomFleet,Ship,Player,heading,bounds,positions,canPlace,inBounds,fleetValid,rotateShip,moveShip} from './engine';
 import {Card,drawCard,cardTitle,cardDescription,blastCells,tripleCells,hintFor,fireCells,Mine,Hint} from './cards';
 @Component({selector:'app-root',standalone:true,imports:[ShotIcon],template:`
 <div class="app" [class.red]="active===1">
@@ -19,7 +19,7 @@ import {Card,drawCard,cardTitle,cardDescription,blastCells,tripleCells,hintFor,f
 @if(mines[p]?.cell===cell&&mines[p]!.remaining>0){<span class="mine-count">{{mines[p]!.remaining}}</span>}@else if(phase!=='setup'&&hasShot(p,cell)&&!(phase==='finished'&&players[p].shots[cell])){<shot-icon [kind]="players[p].shots[cell]?'hit':'miss'"/>}@else if((p===active&&selected===cell)||(card?.type==='mine'&&p===1-active&&selected===cell)){<svg class="target-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg>}
 </button>}
 @if(phase!=='battle'){@for(ship of displayShips(p);track ship.id){<div class="vessel" [attr.role]="phase==='finished'?'img':null" [attr.aria-label]="ship.name+' — '+ship.size+' cells'" [class.revealed]="phase==='finished'" [class.vertical]="ship.vertical" [class.facing-left]="direction(ship)===2" [class.facing-up]="direction(ship)===3" [class.invalid-ship]="phase==='setup'&&!shipValid(ship)" [class.selected-ship]="phase==='setup'&&selectedShip===ship.id" [style.left.%]="shipBounds(ship).col*10+.5" [style.top.%]="shipBounds(ship).row*10+.5" [style.width.%]="(ship.vertical?1:ship.size)*10-1" [style.height.%]="(ship.vertical?ship.size:1)*10-1"><span></span>@if(phase==='finished'){<div class="ship-damage" [class.vertical]="ship.vertical" [style.--segments]="ship.size">@for(c of orderedShipCells(ship);track c){<i [class.damaged]="players[p].shots[c]===true" [attr.aria-label]="coordinate(c)+(players[p].shots[c]?' hit':' unhit')"></i>}</div>}</div>}}
-</div><aside class="card-slot"><div class="game-card" [class.special-card]="(p===active?card:cards[p])?.type!=='single'"><span class="card-kicker">{{p===active?'YOUR CARD':'NEXT CARD'}}</span><strong>{{cardTitle(p===active?(card??{type:'single'}):cards[p])}}</strong><span>{{cardDescription(p===active?(card??{type:'single'}):cards[p])}}</span></div></aside></section>}
+</div><aside class="card-slot"><div class="game-card" [class.special-card]="(p===active?card:cards[p])?.type!=='single'"><span class="card-kicker">{{p===active?'YOUR CARD':'NEXT CARD'}}</span><strong>{{cardTitle(cardFor(p))}}</strong><span>{{cardDescription(cardFor(p))}}</span></div></aside></section>}
 <div class="controls">
 @if(phase==='setup'){<button class="secondary" (click)="shuffle()" aria-label="Randomize fleet">⇄</button><button class="primary" [disabled]="!canConfirmFleet" (click)="ready()">Confirm fleet</button>}
 @else{<button class="primary" [disabled]="!canAct||phase==='finished'||handoff||blocking" (click)="fire()">{{phase==='finished'?name(active)+' won!':blocking?'Blocked…':'Confirm shot'}}</button>}
@@ -75,6 +75,7 @@ export class App {
  hasShot(p:number,c:number){return Object.hasOwn(this.players[p].shots,c);}
  get canAct(){if(this.card?.type==='block'||this.card?.type==='hint')return true;return this.card?.type==='double'?this.selected!==null&&this.selected2!==null:this.selected!==null;}
  cardTitle=cardTitle;cardDescription=cardDescription;
+ cardFor(player:number):Card{return player===this.active?(this.card??{type:'single'}):this.cards[player];}
  choose(c:number,p=this.active){if(this.suppress){this.suppress=false;return;}if(this.handoff||this.phase==='finished')return;if(this.phase==='battle'&&this.card?.type==='mine'){if(p===1-this.active&&!this.hasShot(p,c))this.selected=c;return;}if(p!==this.active)return;if(this.phase==='setup'){const id=this.occupant(c);if(id!==undefined){this.selectedShip=id;const s=this.players[this.active].ships[id];this.place(rotateShip(s,c));}else if(this.selectedShip!==null){this.place(moveShip(this.players[this.active].ships[this.selectedShip],Math.floor(c/10),c%10));}}else if(!Object.hasOwn(this.players[this.active].shots,c)){if(this.card?.type==='double'){if(this.selected===null)this.selected=c;else if(c!==this.selected)this.selected2=c;}else this.selected=c;}}
  place(ship:Ship){if(canPlace(ship)){this.players[this.active].ships[ship.id]=ship;this.notice='';this.save();}else this.notice='Keep at least one ship cell inside the grid.';}
  begin(e:PointerEvent,c:number){
