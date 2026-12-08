@@ -80,6 +80,7 @@ test('mine is selectable on opponent grid and plants with a five-shot fuse',asyn
  await confirm(page).click();
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
  assert.deepEqual(saved.mines[1],{cell:0,remaining:5,owner:0});
+ await page.waitForFunction(()=>document.querySelectorAll('.playfield.player-two .cell.mined').length===1);
  assert.equal(await page.locator('.playfield.player-two .cell.mined').count(),1,'the planted mine must be rendered on the opponent board');
  assert.equal(await page.locator('.playfield:not(.player-two) .cell.mined').count(),0,'the attacker board must not display the incoming mine');
  assert.equal(await page.locator('.playfield.player-two .placed-mine-icon').count(),1);
@@ -106,6 +107,7 @@ test('mine detonates on zero and applies a 3x3 blast',async()=>{
  assert.equal(saved.mines[1],null);
  assert.deepEqual(Object.keys(saved.players[0].shots).sort(),['44','45','46','54','55','56','64','65','66']);
  assert.deepEqual(Object.keys(saved.mineImpacts[1]).sort(),['44','45','46','54','55','56','64','65','66'],'the blast must be rendered on the board where the mine detonated');
+ await page.waitForFunction(()=>document.querySelectorAll('.playfield.player-two .cell.hit,.playfield.player-two .cell.miss').length===9);
  assert.equal(await page.locator('.playfield.player-two .cell.hit,.playfield.player-two .cell.miss').count(),9,'all nine blast cells must appear on the victim board');
  await context.close();
 });
