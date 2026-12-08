@@ -53,3 +53,21 @@ main:not(.battle) .legend{flex:0 0 18px;height:18px;width:100%}
 .block-message{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;border:1px solid var(--accent);border-radius:8px;background:#102234f2;color:#fff;font-size:14px;font-weight:700;box-shadow:0 8px 28px #0007;text-align:center;white-space:nowrap}
 
 .battle .cell{position:relative}.battle .mine-count{position:absolute;z-index:4;top:2px;right:2px;width:55%;height:55%;min-width:9px;min-height:9px;pointer-events:none}
+
+/* Tactical cards: one active-player card, with a clear illustrated face. */
+.battle .playfield .card-slot{flex:0 1 20%;width:20%;min-width:54px;max-width:136px;align-self:center}
+.game-card{position:relative;aspect-ratio:0.72;width:100%;max-height:min(100%,210px);padding:10px;border-radius:10px;justify-content:flex-start;gap:8px;overflow:hidden;border:1px solid #ffffff55;box-shadow:0 8px 20px #0005}
+.game-card:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffff12,transparent 42%,#0002);pointer-events:none}
+.card-art{position:relative;display:grid;place-items:center;flex:1 1 auto;min-height:0;border-radius:7px;background:#ffffff0b;color:var(--card-ink,#c8e8ff)}
+.card-art svg{width:min(72%,92px);height:auto;max-height:100%;filter:drop-shadow(0 3px 4px #0005)}
+.game-card .card-kicker{position:relative;font-size:clamp(7px,.75cqw,10px);letter-spacing:.13em}
+.game-card strong{position:relative;font-size:clamp(10px,1.35cqw,16px);line-height:1.15}
+.game-card>span:last-child{position:relative;font-size:clamp(7px,.88cqw,10px);line-height:1.25;color:#e0eaf2}
+.card-single{--card-ink:#c6e8ff;background:linear-gradient(145deg,#285878,#172e46)}
+.card-block{--card-ink:#ffd3a2;background:linear-gradient(145deg,#684b39,#302638)}
+.card-mine{--card-ink:#ffd27a;background:linear-gradient(145deg,#77552b,#352a27)}
+.card-horizontal,.card-vertical{--card-ink:#b8f0e2;background:linear-gradient(145deg,#28665e,#193b49)}
+.card-double{--card-ink:#e0c8ff;background:linear-gradient(145deg,#59447c,#292c52)}
+.card-hint{--card-ink:#fff0a8;background:linear-gradient(145deg,#74652d,#39402e)}
+@media(max-width:600px){.battle .playfield .card-slot{min-width:48px;max-width:22%;width:22%}.game-card{padding:6px;gap:5px}.card-art{min-height:32px}.game-card>span:last-child{font-size:7px}}
+@media(max-height:450px){.battle .playfield .card-slot{max-width:100px}.game-card{padding:5px;gap:3px}.card-art svg{width:min(55%,64px)}.game-card>span:last-child{font-size:7px}}
