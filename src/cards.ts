@@ -8,14 +8,14 @@ export type Hint={axis:'row'|'column';value:number};
 
 export const SPECIAL_CARDS:CardType[]=['block','mine','horizontal','vertical','double','hint'];
 export function drawCard(random:()=>number=Math.random):Card{
-  if(random()<0.8)return {type:'single'};
+  if(random()<0.7)return {type:'single'};
   return {type:SPECIAL_CARDS[Math.floor(random()*SPECIAL_CARDS.length)]};
 }
 export function cardTitle(card:Card):string{
   return ({single:'Single shot',block:'Block',mine:'Mine',horizontal:'Horizontal triple',vertical:'Vertical triple',double:'Double shot',hint:'Recon hint'})[card.type];
 }
 export function cardDescription(card:Card):string{
-  return ({single:'Fire at one cell.',block:'Pause for 3 seconds. The turn then passes.',mine:'Plant a mine on an unshot enemy cell. It explodes after their next 4 shots.',horizontal:'Fire at the selected cell and its left and right neighbours.',vertical:'Fire at the selected cell and its upper and lower neighbours.',double:'Choose two different cells to fire at.',hint:'Reveal one random row or column that contains at least one hidden enemy ship cell.'})[card.type];
+  return ({single:'Fire at one cell.',block:'Pause for 3 seconds. The turn then passes.',mine:'Plant a mine on an unshot enemy cell. It explodes after their next 5 shots.',horizontal:'Fire at the selected cell and its left and right neighbours.',vertical:'Fire at the selected cell and its upper and lower neighbours.',double:'Choose two different cells to fire at.',hint:'Reveal one random row or column that contains at least one hidden enemy ship cell.'})[card.type];
 }
 export function blastCells(center:number):number[]{
   const row=Math.floor(center/10),col=center%10,result:number[]=[];
