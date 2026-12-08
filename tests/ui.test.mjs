@@ -34,6 +34,7 @@ test('single shot retargets the latest clicked cell',async()=>{
  const {page,context}=await openGame();
  await cell(page,'.playfield.current','A1').click();
  await cell(page,'.playfield.current','B2').click();
+ await page.waitForFunction(()=>!!document.querySelector('.playfield.current .cell.target[aria-label="B2"]'));
  assert.equal(await page.locator('.playfield.current .cell.target').count(),1);
  assert.equal(await cell(page,'.playfield.current','B2').getAttribute('class').then(x=>x.includes('target')),true,'latest single target should be B2; actual targets: '+JSON.stringify(await page.locator('.playfield.current .cell.target').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')))));
  assert.equal(await confirm(page).isEnabled(),true);
@@ -47,6 +48,7 @@ test('single shot retargets the latest clicked cell',async()=>{
 test('double shot keeps only the two latest distinct selections',async()=>{
  const {page,context}=await openGame('double');
  for(const coord of ['A1','B2','C3','D4'])await cell(page,'.playfield.current',coord).click();
+ await page.waitForFunction(()=>!!document.querySelector('.playfield.current .cell.secondary-target[aria-label="D4"]'));
  assert.equal(await page.locator('.playfield.current .cell.target').count(),2);
  assert.equal(await cell(page,'.playfield.current','C3').getAttribute('class').then(x=>x.includes('target')),true);
  assert.equal(await cell(page,'.playfield.current','D4').getAttribute('class').then(x=>x.includes('secondary-target')),true,'latest double targets should be C3 and D4; actual: '+JSON.stringify(await page.locator('.playfield.current .cell.target').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')))));
@@ -98,6 +100,7 @@ test('hint is visible immediately, but does not restrict the shot to its line',a
  await page.waitForFunction(()=>document.querySelectorAll('.playfield.current .cell.hint-row,.playfield.current .cell.hint-column').length===10);
  const outside=page.locator('.playfield.current .cell:not(.hint-row):not(.hint-column):not(.hit):not(.miss)').first();
  await outside.click();
+ await page.waitForFunction(()=>document.querySelectorAll('.playfield.current .cell.target').length===1);
  assert.equal(await confirm(page).isEnabled(),true,'hint should allow selecting outside its line; selected: '+JSON.stringify(await page.locator('.playfield.current .cell.target').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')))));
  await confirm(page).click();
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
