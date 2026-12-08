@@ -8,7 +8,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "audio:embed": "node scripts/embed-audio.mjs",
     "prebuild": "npm run audio:embed",
-    "prestart": "npm run audio:embed"
+    "prestart": "npm run audio:embed",
+    "test:ui": "node --test tests/ui.test.mjs"
   },
   "dependencies": {
     "@angular/common": "^21.2.8",
