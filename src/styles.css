@@ -32,3 +32,19 @@ main:not(.battle) .legend{flex:0 0 18px;height:18px;width:100%}
 .ship-damage i.damaged{background:#ffe0cb66;box-shadow:inset 0 0 0 1px #fff1e65c}
 .ship-damage i.damaged:after{content:"";display:block;width:32%;height:32%;border-radius:50%;background:#ffe9ddaa;border:1px solid #7b3e4d55}
 .legend .legend-damage{background:#f4cdb7;border:1px solid #fff0e4}
+
+/* Upright, compact tactical cards beside each board. */
+.playfield{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(6px,1.5cqw,14px)}
+.playfield .board{flex:0 1 auto;width:min(78cqw,100cqh);height:min(78cqw,100cqh);transition:width .28s ease,height .28s ease}
+.card-slot{flex:0 1 19%;min-width:52px;max-width:118px;display:flex;align-items:center;justify-content:center;min-height:0}
+.game-card{width:100%;aspect-ratio:.68;max-height:100%;padding:clamp(5px,1.2cqw,12px);border:1px solid #ffffff3b;border-radius:8px;background:#20384d;display:flex;flex-direction:column;justify-content:space-between;gap:6px;box-shadow:0 5px 16px #0003;overflow:hidden;text-align:left}
+.player-two .game-card{background:#53323c}.game-card.special-card{border-color:var(--edge);background:#29465e}.player-two .game-card.special-card{background:#653b47}
+.card-kicker{font-size:clamp(6px,.8cqw,9px);letter-spacing:.1em;color:var(--edge);font-weight:700}
+.game-card strong{font-size:clamp(9px,1.5cqw,16px);line-height:1.15;overflow-wrap:anywhere}
+.game-card>span:last-child{font-size:clamp(7px,1cqw,11px);line-height:1.3;color:#d4e0e9}
+.cell.hint-row,.cell.hint-column{box-shadow:inset 0 0 0 1px #f4d58a;background:#344d55}
+.cell.mined{position:relative;box-shadow:inset 0 0 0 2px #e6bd67}
+.mine-count{display:grid;place-items:center;width:75%;height:75%;border-radius:50%;background:#c78b38;color:#1b2630;font-size:clamp(7px,1.2cqw,13px);font-weight:800}
+.cell.secondary-target{box-shadow:inset 0 0 0 2px #e8c77d;background:#5b4b2d}
+@media(max-width:600px){.playfield .board{width:min(78cqw,100cqh);height:min(78cqw,100cqh)}.card-slot{min-width:48px;max-width:20%}.game-card{padding:5px;gap:4px}}
+@media(max-height:450px){.playfield{gap:5px}.playfield .board{width:min(80cqw,95cqh);height:min(80cqw,95cqh)}.card-slot{max-width:90px}}
