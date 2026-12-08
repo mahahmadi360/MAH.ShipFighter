@@ -112,12 +112,12 @@ export class App {
  reveal(){void this.sound.unlock();this.playerNames[this.active]=playerLabel(this.nameDraft,this.active);this.save();this.handoff=false;if(this.phase==='finished')this.winnerOpen=true;}
  fire(){
   if(!this.canAct||this.phase!=='battle'||this.handoff||this.restart||this.blocking||!this.card)return;
-  const player=this.active,opponent=1-player,card=this.card,cell=this.selected??-1;
+  const player=this.active,opponent=1-player,card=this.card,cell=this.selected??-1,secondCell=this.selected2;
   this.result='';this.selected=null;this.selected2=null;
   if(card.type==='block'){this.blocking=true;this.result='Blocked for 3 seconds.';this.blockTimer=setTimeout(()=>{this.blocking=false;this.advanceTurn();this.cd.markForCheck();},3000);this.save();return;}
   if(card.type==='mine'){if(cell<0||Object.hasOwn(this.players[player].shots,cell))return;this.mines[opponent]={cell,remaining:5,owner:player};this.result='Mine planted.';this.advanceTurn();this.save();return;}
   
-  const targets=card.type==='horizontal'?tripleCells(cell,'row'):card.type==='vertical'?tripleCells(cell,'column'):card.type==='double'?[cell,this.selected2!]:[cell];
+  const targets=card.type==='horizontal'?tripleCells(cell,'row'):card.type==='vertical'?tripleCells(cell,'column'):card.type==='double'?[cell,secondCell!]:[cell];
   let hit=false,won=false,winner=player;
   for(const target of targets){const r=fireCells(this.players[player],this.players[opponent],[target]);if(r.fired.length){this.lastShot={player,cell:target};hit=hit||this.players[player].shots[target]===true;won=r.won;}
    const mine=this.mines[player];if(r.fired.length&&mine&&!won){mine.remaining--;if(mine.remaining<=0){const blast=fireCells(this.players[mine.owner],this.players[player],blastCells(mine.cell));for(const c of blast.fired){this.lastShot={player:mine.owner,cell:c};hit=hit||this.players[mine.owner].shots[c]===true;}this.mines[player]=null;won=blast.won;if(won)winner=mine.owner;this.result='Mine detonated!';}}
