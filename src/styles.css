@@ -1,14 +1,13 @@
 *{box-sizing:border-box}html,body,app-root{display:block;margin:0;width:100%;height:100%;min-height:0;overflow:hidden}body{background:#101e2e;color:#eef3f7;font-family:Arial,sans-serif}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #ffe0a6;outline-offset:-2px}.app{--accent:#94c9eb;--ship:#688fa9;display:flex;flex-direction:column;width:100%;height:var(--app-height,100dvh);max-height:var(--app-height,100dvh);min-height:0;overflow:hidden;background:#172e46}.app.red{--accent:#ecaaad;--ship:#b47e89;background:#42252e}
 header{flex:0 0 auto;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(7px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 7px max(10px,env(safe-area-inset-left,0px));border-bottom:1px solid #ffffff18}.brand{display:inline-flex;align-items:center;flex-shrink:0;color:#f2f6fa;text-decoration:none;font-size:clamp(14px,4vw,21px);font-weight:800;letter-spacing:.3px;white-space:nowrap}.brand>span{color:var(--accent)}.app-version{font-size:9px;font-weight:400;letter-spacing:0;color:#b4c2ce;margin-left:6px}.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}.sound-toggle,.reset{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;height:32px;min-width:32px;border:1px solid #ffffff35;border-radius:5px;background:transparent;color:var(--accent);padding:6px;font-size:12px;white-space:nowrap}.sound-toggle{width:32px}.sound-toggle svg{width:100%;height:100%}.sound-toggle[aria-pressed="false"]{color:#9aaab8}.reset{gap:4px;color:#e2eaf1;padding:6px 10px}
-main{width:100%;flex:1 1 0;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 40px 18px;gap:7px;padding:8px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));position:relative;overflow:hidden}main.battle{grid-template-rows:minmax(0,1.65fr) 40px minmax(0,1fr) 18px}.red main.battle{grid-template-rows:minmax(0,1fr) 40px minmax(0,1.65fr) 18px}.playfield{min-width:0;min-height:0;display:grid;place-items:center;padding:5px;container-type:size;--panel:#234d73;--edge:#85c9ef}.playfield.player-two{--panel:#713742;--edge:#efa7b1}.board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:100%;max-height:100%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:1px;position:relative;background:#304052;border:1px solid var(--edge);box-shadow:0 0 0 3px var(--panel);touch-action:none;user-select:none;overflow:hidden}.current .board{box-shadow:0 0 0 3px var(--panel),0 0 0 4px var(--edge)}.passive .board{border-color:var(--panel)}
+main{width:100%;flex:1 1 0;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 40px 18px;gap:7px;padding:8px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));position:relative;overflow:hidden}.playfield{min-width:0;min-height:0;display:grid;place-items:center;padding:5px;container-type:size;--panel:#234d73;--edge:#85c9ef}.playfield.player-two{--panel:#713742;--edge:#efa7b1}.board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:100%;max-height:100%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:1px;position:relative;background:#304052;border:1px solid var(--edge);box-shadow:0 0 0 3px var(--panel);touch-action:none;user-select:none;overflow:hidden}.current .board{box-shadow:0 0 0 3px var(--panel),0 0 0 4px var(--edge)}.passive .board{border-color:var(--panel)}
 .cell{display:flex;align-items:center;justify-content:center;padding:0;border:0;background:#090f17;color:#f9b3ba;min-width:0;min-height:0;touch-action:none}.cell:hover:enabled{background:#192d40}.cell.ship-cell{background:#1a2c3b}.cell.target{background:#294b61;box-shadow:inset 0 0 0 2px var(--accent);color:#c9ebff}.cell.hit{background:#ac354b;color:#ffe2a2}.cell.miss{background:#e5e9ec;color:#336b89}.cell.ghost{background:#5b9e93}.cell.ghost.invalid,.cell.overlap{background:#983d4c}.cell:disabled{cursor:default}.last-shot{box-shadow:inset 0 0 0 2px #fff0bf}.target-icon{width:70%;height:70%;pointer-events:none}
 .vessel{pointer-events:none;position:absolute;background:linear-gradient(0deg,#344e61,#688fa9);border:1px solid #b5d8ed99;border-radius:5px 45% 45% 5px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px #182d4140}.red .vessel{background:linear-gradient(0deg,#613e4a,#b47e89);border-color:#e5b3b999}.vessel span{position:absolute;width:35%;height:45%;border:1px solid #c2dbea50;background:#17283955;border-radius:2px}.vessel.vertical{border-radius:5px 5px 45% 45%}.vessel.vertical span{height:35%;width:45%}.vessel.facing-left{border-radius:45% 5px 5px 45%}.vessel.facing-up{border-radius:45% 45% 5px 5px}.vessel.invalid-ship{background:#9c4d5cbf;border:2px dashed #ffb0ad}.vessel.selected-ship{z-index:2;box-shadow:inset 0 0 0 2px #edf5ff99}
 .controls{grid-row:2;display:flex;justify-content:center;gap:8px;min-height:0;min-width:0}.primary,.secondary{border-radius:5px;padding:8px 14px;font-size:13px;font-weight:600;min-height:0;height:100%}.primary{background:var(--accent);color:#132536;border:1px solid var(--accent);width:min(100%,480px)}.secondary{background:transparent;border:1px solid #ffffff45;color:#e1e8ef}.primary:disabled{opacity:.45;cursor:default}.legend{grid-row:3;display:flex;align-items:center;justify-content:center;gap:20px;min-height:0;font-size:10px;color:#ced8e1}.battle .legend{grid-row:4}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;display:inline-block;border-radius:2px}.legend-ship{background:var(--ship)}.legend shot-icon{width:15px;height:15px}.legend span:nth-child(2){color:#ffc2b1}.legend span:nth-child(3){color:#dbeaf5}.placement-warning{color:#ffb0ad;font-size:10px;text-align:center}
 .notice,.audio-error{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);max-width:90%;padding:8px 12px;border:1px solid #ffffff40;border-radius:5px;font-size:11px;color:#fff;background:#172433f5;text-align:center;z-index:4}.audio-error{bottom:30px}.overlay{position:fixed;inset:0;z-index:10;background:#08121cfb;display:grid;place-items:center;padding:16px;overflow:hidden}.modal{max-width:350px;width:100%;max-height:100%;padding:24px;border:1px solid #ffffff25;border-radius:10px;background:#172433;text-align:center}.modal h2{font-size:28px;margin:0 0 20px;color:var(--accent)}.modal button{display:block;width:100%;height:40px;margin-top:10px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-width:440px){.reset-label{display:none}.reset{width:30px;min-width:30px;padding:5px}.sound-toggle{width:30px;min-width:30px;height:30px}.header-actions{gap:4px}}
 @media(max-width:350px){header{padding-left:7px;padding-right:7px}.brand{letter-spacing:0;font-size:14px}.app-version{font-size:8px;margin-left:4px}.sound-toggle,.reset{width:28px;height:28px;min-width:28px}}
-@media(max-height:450px){header{min-height:40px;padding-top:4px;padding-bottom:4px}main{padding:5px;gap:4px;grid-template-rows:minmax(0,1fr) 34px 16px}main.battle{grid-template-rows:minmax(0,1.65fr) 34px minmax(0,1fr) 16px}.red main.battle{grid-template-rows:minmax(0,1fr) 34px minmax(0,1.65fr) 16px}.modal{padding:16px}.modal h2{font-size:23px;margin-bottom:12px}}
-@media(min-width:900px){main.battle{grid-template-columns:minmax(0,1.65fr) minmax(112px,160px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 18px;column-gap:14px}.red main.battle{grid-template-columns:minmax(0,1fr) minmax(112px,160px) minmax(0,1.65fr);grid-template-rows:minmax(0,1fr) 18px}.battle .playfield{grid-row:1!important;grid-column:1}.battle .playfield.player-two{grid-column:3}.battle .controls{grid-row:1;grid-column:2;align-self:center;height:40px}.battle .legend{grid-row:2;grid-column:1/-1}}
+@media(max-height:450px){header{min-height:40px;padding-top:4px;padding-bottom:4px}main{padding:5px;gap:4px;grid-template-rows:minmax(0,1fr) 34px 16px}.modal{padding:16px}.modal h2{font-size:23px;margin-bottom:12px}}
 
 /* Keep setup actions with the grid, never pinned to the device navigation edge. */
 main:not(.battle){container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
@@ -35,7 +34,7 @@ main:not(.battle) .legend{flex:0 0 18px;height:18px;width:100%}
 
 /* Upright, compact tactical cards beside each board. */
 .battle .playfield{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(6px,1.5cqw,14px)}
-.battle .playfield .board{flex:0 1 auto;width:min(78cqw,100cqh);height:min(78cqw,100cqh);transition:width .28s ease,height .28s ease}
+.battle .playfield .board{flex:0 0 auto;width:min(100cqw,100cqh);height:min(100cqw,100cqh);transition:width .28s ease,height .28s ease}
 .card-slot{flex:0 1 19%;min-width:52px;max-width:118px;display:flex;align-items:center;justify-content:center;min-height:0}
 .game-card{width:100%;aspect-ratio:.68;max-height:100%;padding:clamp(5px,1.2cqw,12px);border:1px solid #ffffff3b;border-radius:8px;background:#20384d;display:flex;flex-direction:column;justify-content:space-between;gap:6px;box-shadow:0 5px 16px #0003;overflow:hidden;text-align:left}
 .player-two .game-card{background:#53323c}.game-card.special-card{border-color:var(--edge);background:#29465e}.player-two .game-card.special-card{background:#653b47}
@@ -46,16 +45,11 @@ main:not(.battle) .legend{flex:0 0 18px;height:18px;width:100%}
 .cell.mined{position:relative;box-shadow:inset 0 0 0 2px #e6bd67}
 .mine-count{display:grid;place-items:center;width:75%;height:75%;border-radius:50%;background:#c78b38;color:#1b2630;font-size:clamp(7px,1.2cqw,13px);font-weight:800}
 .cell.secondary-target{box-shadow:inset 0 0 0 2px #e8c77d;background:#5b4b2d}
-@media(max-width:600px){.battle .playfield .board{width:min(78cqw,100cqh);height:min(78cqw,100cqh)}.card-slot{min-width:48px;max-width:20%}.game-card{padding:5px;gap:4px}}
-@media(max-height:450px){.battle .playfield{gap:5px}.battle .playfield .board{width:min(80cqw,95cqh);height:min(80cqw,95cqh)}.card-slot{max-width:90px}}
-
-.battle .playfield .card-slot.next-card{opacity:.7}
-.block-message{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;border:1px solid var(--accent);border-radius:8px;background:#102234f2;color:#fff;font-size:14px;font-weight:700;box-shadow:0 8px 28px #0007;text-align:center;white-space:nowrap}
+@media(max-width:600px){.game-card{padding:5px;gap:4px}}
 
 .battle .cell{position:relative}.battle .mine-count{position:absolute;z-index:4;top:2px;right:2px;width:55%;height:55%;min-width:9px;min-height:9px;pointer-events:none}
 
 /* Tactical cards: one active-player card, with a clear illustrated face. */
-.battle .playfield .card-slot{flex:0 1 20%;width:20%;min-width:54px;max-width:136px;align-self:center}
 .game-card{position:relative;aspect-ratio:0.72;width:100%;max-height:min(100%,210px);padding:10px;border-radius:10px;justify-content:flex-start;gap:8px;overflow:hidden;border:1px solid #ffffff55;box-shadow:0 8px 20px #0005}
 .game-card:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffff12,transparent 42%,#0002);pointer-events:none}
 .card-art{position:relative;display:grid;place-items:center;flex:1 1 auto;min-height:0;border-radius:7px;background:#ffffff0b;color:var(--card-ink,#c8e8ff)}
@@ -69,10 +63,35 @@ main:not(.battle) .legend{flex:0 0 18px;height:18px;width:100%}
 .card-horizontal,.card-vertical{--card-ink:#b8f0e2;background:linear-gradient(145deg,#28665e,#193b49)}
 .card-double{--card-ink:#e0c8ff;background:linear-gradient(145deg,#59447c,#292c52)}
 .card-hint{--card-ink:#fff0a8;background:linear-gradient(145deg,#74652d,#39402e)}
-@media(max-width:600px){.battle .playfield .card-slot{min-width:48px;max-width:22%;width:22%}.game-card{padding:6px;gap:5px}.card-art{min-height:32px}.game-card>span:last-child{font-size:7px}}
-@media(max-height:450px){.battle .playfield .card-slot{max-width:100px}.game-card{padding:5px;gap:3px}.card-art svg{width:min(55%,64px)}.game-card>span:last-child{font-size:7px}}
+@media(max-width:600px){.game-card{padding:6px;gap:5px}.card-art{min-height:32px}.game-card>span:last-child{font-size:7px}}
+@media(max-height:450px){.game-card{padding:5px;gap:3px}.card-art svg{width:min(55%,64px)}.game-card>span:last-child{font-size:7px}}
 
 /* Mine countdown badge: icon and remaining-shot count in one marker. */
 .cell .mine-count{position:absolute;inset:10%;width:80%;height:80%;min-width:0;min-height:0;display:grid;place-items:center;border-radius:50%;background:#c78b38;color:#1b2630;box-shadow:0 1px 4px #0008;pointer-events:none}.mine-count svg{position:absolute;inset:10%;width:80%;height:80%;stroke:#51371c;fill:none;stroke-width:1.5}.mine-count b{position:relative;z-index:1;font-size:clamp(7px,1.1cqw,13px);line-height:1;font-weight:900}
 
 .cell .mine-preview-count{position:absolute;z-index:5;display:grid;place-items:center;inset:0;color:#1b2630;font-size:clamp(8px,1.3cqw,14px);font-weight:900;pointer-events:none;text-shadow:0 1px #e9c27b}
+
+/* Battle layout. See .claude/docs/glossary.md: the active board is the active player's opponent board.
+   Portrait/mobile: Player 1's board on top, action button, Player 2's board below; the active board's row is larger
+   and its board is centred; the inactive board shifts left and the card sits to its right.
+   Wide/desktop: Player 1's board | card above action button | Player 2's board; the active board is wider. */
+main.battle{container-type:size;grid-template-columns:minmax(0,1fr) clamp(72px,26cqw,132px);grid-template-rows:minmax(0,1.65fr) 40px minmax(0,1fr) 18px;grid-template-areas:"b0 b0" "controls controls" "b1 card" "legend legend"}
+.red main.battle{grid-template-rows:minmax(0,1fr) 40px minmax(0,1.65fr) 18px;grid-template-areas:"b0 card" "controls controls" "b1 b1" "legend legend"}
+main.battle>.playfield{grid-area:b0}
+main.battle>.playfield.player-two{grid-area:b1}
+main.battle>.playfield.passive{justify-content:flex-start}
+main.battle>.playfield.passive .player-name{text-align:left}
+main.battle>.card-slot{grid-area:card;width:100%;min-width:0;max-width:none;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+main.battle>.card-slot .game-card{width:100%;max-height:100%}
+main.battle>.controls{grid-area:controls}
+main.battle>.legend{grid-area:legend}
+@media(max-height:450px){main.battle{grid-template-rows:minmax(0,1.65fr) 34px minmax(0,1fr) 16px}.red main.battle{grid-template-rows:minmax(0,1fr) 34px minmax(0,1.65fr) 16px}}
+@media(min-aspect-ratio:5/4){
+ main.battle,.red main.battle{grid-template-columns:minmax(0,1.65fr) clamp(96px,14cqw,160px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto 40px minmax(0,1fr) 18px;grid-template-areas:"b0 . b1" "b0 card b1" "b0 controls b1" "b0 . b1" "legend legend legend";column-gap:14px}
+ .red main.battle{grid-template-columns:minmax(0,1fr) clamp(96px,14cqw,160px) minmax(0,1.65fr)}
+ main.battle>.playfield.passive{justify-content:center}
+ main.battle>.playfield.passive .player-name{text-align:center}
+ main.battle>.card-slot{height:auto}
+ main.battle>.card-slot .game-card{max-height:calc(100cqh - 120px)}
+ main.battle>.controls{height:40px}
+}

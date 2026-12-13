@@ -40,14 +40,14 @@ Player 1 starts. Select an unmarked cell on your active grid, then press **Confi
 - **White with waves:** your shot landed in the water.
 - Every confirmed shot ends the turn, whether it hits or misses.
 
-Both grids stay visible and show each player’s shots at the opposing fleet. They sit beside each other on a large screen and stack vertically on a phone. The active player’s grid grows larger, and the page background turns **blue for Player 1** or **red for Player 2**. Unhit enemy ships stay hidden.
+Both grids stay visible and show each player’s shots at the opposing fleet. On a wide screen they sit side by side with your card and the action button between them. On a phone they stack vertically (Player 1 on top), with the action button between them and your card beside the smaller, inactive board. The active player’s grid grows larger: it is the board hiding the **opponent’s** fleet, where all targeting happens, and the page background turns **blue for Player 1** or **red for Player 2**. Unhit enemy ships stay hidden.
 
 ### 3. Tactical cards
 
 At the start of battle, each player receives a random card for their turn. **70% of draws are a normal single shot**; the remaining **30% are special cards**, with all six special types equally likely. Cards are drawn independently, so repeats and streaks are possible.
 
-- **Block:** wait 3 seconds, then the turn passes.
-- **Mine:** plant a mine on any not-yet-fired cell of the opponent's grid. It stays hidden and detonates after that player makes five shots. The blast affects the centre cell and all eight surrounding cells; previously fired cells and positions beyond the board are ignored.
+- **Block:** no targets can be selected; the action button reads **Pass** and hands the turn straight to the opponent.
+- **Mine:** plant a mine on any not-yet-fired cell of your active (opponent's) grid. It shows a countdown from 5 that drops after every action by either player, Pass included. On the fifth action it detonates, firing on your behalf at its cell and all eight surrounding cells; previously fired cells and positions beyond the board are ignored. Any number of mines can be active at once.
 - **Horizontal triple:** fire at the selected cell and its immediate left and right neighbours.
 - **Vertical triple:** fire at the selected cell and its immediate upper and lower neighbours.
 - **Double shot:** choose two different cells.
