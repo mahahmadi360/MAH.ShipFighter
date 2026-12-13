@@ -3,7 +3,9 @@ const shipCells=(ship:Player['ships'][number]):number[]=>{const direction=ship.d
 
 export type CardType='single'|'block'|'mine'|'horizontal'|'vertical'|'double'|'hint';
 export type Card={type:CardType};
-export type Mine={cell:number;remaining:number};
+/** A mine sits on its owner's opponent board and counts down once per action, by either player. */
+export type Mine={cell:number;remaining:number;owner:number};
+export const MINE_FUSE=5;
 export type Hint={axis:'row'|'column';value:number};
 
 export const SPECIAL_CARDS:CardType[]=['block','mine','horizontal','vertical','double','hint'];
@@ -43,4 +45,15 @@ export function fireCells(attacker:Player,defender:Player,targets:number[]):{fir
     attacker.shots[cell]=hit;fired.push(cell);
   }
   return {fired,won:defender.ships.flatMap(shipCells).every(cell=>attacker.shots[cell]===true)};
+}
+export const validMine=(m:any):m is Mine=>!!m&&Number.isInteger(m.cell)&&m.cell>=0&&m.cell<100&&Number.isInteger(m.remaining)&&m.remaining>=1&&m.remaining<=MINE_FUSE&&(m.owner===0||m.owner===1);
+/** Count every mine down by one action; mines reaching zero blast their 3x3 area as shots by their owner. */
+export function tickMines(players:Player[],mines:Mine[]):{mines:Mine[];blasts:{owner:number;fired:number[];hit:boolean;won:boolean}[]}{
+  const left:Mine[]=[],blasts:{owner:number;fired:number[];hit:boolean;won:boolean}[]=[];
+  for(const mine of mines){
+    if(mine.remaining>1){left.push({...mine,remaining:mine.remaining-1});continue;}
+    const attacker=players[mine.owner],r=fireCells(attacker,players[1-mine.owner],blastCells(mine.cell));
+    blasts.push({owner:mine.owner,fired:r.fired,hit:r.fired.some(c=>attacker.shots[c]===true),won:r.won});
+  }
+  return {mines:left,blasts};
 }

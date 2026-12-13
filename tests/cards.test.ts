@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fleet,cells} from '../src/engine.ts';
-import {drawCard,blastCells,tripleCells,hintFor,fireCells} from '../src/cards.ts';
+import {drawCard,blastCells,tripleCells,hintFor,fireCells,tickMines,validMine} from '../src/cards.ts';
 
 test('card draw uses 70% normal and equal special buckets',()=>{
  assert.deepEqual(drawCard(()=>0.69),{type:'single'});
@@ -34,4 +34,18 @@ test('multi-cell fire ignores duplicates and already fired cells',()=>{
  const result=fireCells(attacker,defender,[0,1,1,2,100]);
  assert.deepEqual(result.fired,[1,2]);
  assert.equal(Object.keys(attacker.shots).length,3);
+});
+test('mines count down per action and blast for their owner at zero',()=>{
+ const players=[{ships:fleet(),shots:{}},{ships:fleet(),shots:{45:true}}];
+ const result=tickMines(players,[{cell:55,remaining:1,owner:0},{cell:0,remaining:5,owner:1},{cell:99,remaining:2,owner:0}]);
+ assert.deepEqual(result.mines,[{cell:0,remaining:4,owner:1},{cell:99,remaining:1,owner:0}]);
+ assert.equal(result.blasts.length,1);
+ assert.equal(result.blasts[0].owner,0);
+ assert.deepEqual(result.blasts[0].fired,[44,45,46,54,55,56,64,65,66]);
+ assert.deepEqual(Object.keys(players[0].shots).sort(),['44','45','46','54','55','56','64','65','66']);
+ assert.deepEqual(players[1].shots,{45:true});
+});
+test('saved mines are validated',()=>{
+ assert.equal(validMine({cell:12,remaining:5,owner:1}),true);
+ for(const bad of [null,{cell:100,remaining:1,owner:0},{cell:1,remaining:0,owner:0},{cell:1,remaining:6,owner:0},{cell:1,remaining:2}])assert.equal(validMine(bad),false);
 });

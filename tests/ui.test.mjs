@@ -1,12 +1,12 @@
 import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 
 let server,browser;
 before(async()=>{
-  server=spawn('npm',['run','start','--','--port','4200'],{stdio:'ignore'});
+  server=spawn('npm',['run','start','--','--host','127.0.0.1','--port','4200'],{stdio:'ignore',shell:process.platform==='win32'});
   let ready=false;
   for(let i=0;i<90;i++){
     try{const response=await fetch('http://127.0.0.1:4200');if(response.ok){ready=true;break;}}catch{}
@@ -15,13 +15,13 @@ before(async()=>{
   assert.ok(ready,'Angular dev server did not start');
   browser=await chromium.launch({headless:true});
 });
-after(async()=>{await browser?.close();server?.kill('SIGTERM');});
+after(async()=>{await browser?.close();if(process.platform==='win32'&&server?.pid)spawnSync('taskkill',['/PID',String(server.pid),'/T','/F'],{stdio:'ignore'});else server?.kill('SIGTERM');});
 
 const ships=()=>[5,4,3,3,2].map((size,id)=>({id,name:['Carrier','Battleship','Cruiser','Submarine','Destroyer'][id],size,row:id*2,col:1,vertical:false,direction:0}));
 async function openGame(card0='single',card1='single',extra={}){
   const context=await browser.newContext({viewport:{width:1280,height:900}});
   const page=await context.newPage();
-  const state={version:5,phase:'battle',active:0,players:[{ships:ships(),shots:{}},{ships:ships(),shots:{}}],cards:[{type:card0},{type:card1}],mines:[null,null],hints:[null,null],playerNames:['Player 1','Player 2'],...extra};
+  const state={version:6,phase:'battle',active:0,players:[{ships:ships(),shots:{}},{ships:ships(),shots:{}}],cards:[{type:card0},{type:card1}],mines:[],hints:[null,null],playerNames:['Player 1','Player 2'],...extra};
   await page.addInitScript(value=>localStorage.setItem('ship-fighter-v1',JSON.stringify(value)),state);
   await page.goto('http://127.0.0.1:4200');
   await page.locator('.playfield.current .board').waitFor();
@@ -73,44 +73,52 @@ test('horizontal and vertical triple shots preview and fire three cells',async()
  }
 });
 
-test('mine is selectable on opponent grid and plants with a five-shot fuse',async()=>{
+test('mine is planted on the active board and shows a five-action countdown on that cell',async()=>{
  const {page,context}=await openGame('mine');
- await cell(page,'.playfield.player-two','A1').click();
+ assert.equal(await page.locator('.playfield.passive .cell:enabled').count(),0);
+ await cell(page,'.playfield.current','A1').click();
+ assert.equal(await page.locator('.playfield.current .cell.target').count(),1);
  assert.equal(await confirm(page).isEnabled(),true);
  await confirm(page).click();
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
- assert.deepEqual(saved.mines[1],{cell:0,remaining:5,owner:0});
+ assert.deepEqual(saved.mines,[{cell:0,remaining:5,owner:0}]);
+ assert.equal(saved.active,1);
+ assert.equal((await page.locator('.playfield:not(.player-two) .cell.mined').getAttribute('aria-label')),'A1');
+ assert.equal((await page.locator('.playfield:not(.player-two) .cell.mined .mine-count').innerText()).trim(),'5');
  await context.close();
 });
 
-test('mine cannot be planted on a cell already fired at by its owner',async()=>{
- const {page,context}=await openGame('mine','single',{players:[{ships:ships(),shots:{0:false}},{ships:ships(),shots:{}}]});
- assert.equal(await cell(page,'.playfield.player-two','A1').isDisabled(),true);
- assert.equal(await cell(page,'.playfield.player-two','B1').isDisabled(),false);
- await cell(page,'.playfield.player-two','B1').click();
- assert.equal(await confirm(page).isEnabled(),true);
+test('mine can only target unfired cells without a mine',async()=>{
+ const {page,context}=await openGame('mine','single',{players:[{ships:ships(),shots:{0:false}},{ships:ships(),shots:{}}],mines:[{cell:1,remaining:3,owner:0}]});
+ assert.equal(await cell(page,'.playfield.current','A1 miss').isDisabled(),true);
+ assert.equal(await cell(page,'.playfield.current','B1').isDisabled(),true);
+ await cell(page,'.playfield.current','C1').click();
  await confirm(page).click();
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
- assert.equal(saved.mines[1].cell,1);
+ assert.deepEqual(saved.mines,[{cell:1,remaining:2,owner:0},{cell:2,remaining:5,owner:0}]);
  await context.close();
 });
 
-test('mine detonates on zero and applies a 3x3 blast',async()=>{
- const {page,context}=await openGame('single','single',{active:1,mines:[null,{cell:55,remaining:1,owner:0}]});
+test('every action by either player counts mines down, including Pass',async()=>{
+ const {page,context}=await openGame('block','single',{mines:[{cell:55,remaining:5,owner:0},{cell:22,remaining:3,owner:1}]});
+ await confirm(page).click();
+ let saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
+ assert.deepEqual(saved.mines.map(m=>m.remaining),[4,2]);
+ await cell(page,'.playfield.current','A1').click();
+ await confirm(page).click();
+ saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
+ assert.deepEqual(saved.mines.map(m=>m.remaining),[3,1]);
+ await context.close();
+});
+
+test('mine detonates on the fifth action and blasts its 3x3 area for its owner',async()=>{
+ const {page,context}=await openGame('single','single',{active:1,mines:[{cell:55,remaining:1,owner:0}]});
  await cell(page,'.playfield.current','A1').click();
  await confirm(page).click();
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
- assert.equal(saved.mines[1],null);
+ assert.deepEqual(saved.mines,[]);
  assert.deepEqual(Object.keys(saved.players[0].shots).sort(),['44','45','46','54','55','56','64','65','66']);
- await context.close();
-});
-
-test('mine countdown drops by one after each incoming shot',async()=>{
- const {page,context}=await openGame('single','single',{active:1,mines:[null,{cell:55,remaining:5,owner:0}]});
- await cell(page,'.playfield.current','A1').click();
- await confirm(page).click();
- const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
- assert.equal(saved.mines[1].remaining,4);
+ assert.deepEqual(Object.keys(saved.players[1].shots),['0']);
  await context.close();
 });
 
@@ -137,11 +145,16 @@ test('hint is visible immediately, but does not restrict the shot to its line',a
  await context.close();
 });
 
-test('block card changes Confirm shot to Pass and passes the turn',async()=>{
+test('block card disables targeting and Pass hands the turn over immediately',async()=>{
  const {page,context}=await openGame('block');
  assert.equal(await confirm(page).innerText(),'Pass');
  assert.equal(await confirm(page).isEnabled(),true);
+ assert.equal(await cell(page,'.playfield.current','A1').isDisabled(),true);
+ assert.equal(await page.locator('.playfield.current .cell:enabled').count(),0);
  await confirm(page).click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')).active===1,null,{timeout:5000});
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
+ assert.equal(saved.active,1);
+ assert.deepEqual(saved.players[0].shots,{});
+ assert.equal(await page.locator('.block-message').count(),0);
  await context.close();
 });

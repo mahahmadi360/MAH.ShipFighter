@@ -1,9 +1,9 @@
 {
   "name": "mah-ship-fighter",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "private": true,
   "scripts": {
-    "start": "ng serve --host 0.0.0.0",
+    "start": "ng serve",
     "build": "ng build",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "audio:embed": "node scripts/embed-audio.mjs",
