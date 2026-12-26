@@ -18,6 +18,7 @@ Terms such as *active board*, *opponent board*, *own board*, *unfired cell* and 
 - **Results on the active board:** a hit turns the cell red with an explosion icon, and a miss turns it white with a wave icon. The most recent impact is highlighted.
 - **Sound:** if the action fired any cell (including a mine blast it triggered), an explosion plays when anything was hit and a splash plays when everything missed.
 - Cards, planted mines and active hints are kept if the page is reloaded.
+- **Cards off:** the card button next to the sound button in the header turns tactical cards off or on at any time, and the choice is remembered. A card icon means on; a card with a prohibited sign means off. While off, every turn is a **Single shot** and no card is shown; on a phone the inactive board is centred in its row. Hint lines and planted mines are hidden, and mines don't count down. Turning cards on again within the same turn brings back the same card, so the button can't be used to redraw. Any unconfirmed selection is cleared when switching.
 
 ---
 
