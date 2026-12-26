@@ -82,7 +82,7 @@ The whole UI is one `App` component. Its template is a single inline string usin
    - Tapping rotates the ship.
    - `shuffle()` calls `randomFleet()`.
    - `ready()` confirms the fleet. After Player 1 confirms, it hands over to Player 2. After Player 2, it enters `battle` and draws `cards`.
-2. **Battle.** `card` is the active player's current card. `selected` (and `selected2` for a double shot) hold the chosen targets. `fire()` handles each card type:
+2. **Battle.** `card` (a getter over `cards[active]` and `cardsOn`) is the active player's current card. `selected` (and `selected2` for a double shot) hold the chosen targets. `fire()` handles each card type:
    - `block`: no targeting (all cells disabled); **Pass** calls `advanceTurn()` immediately.
    - `mine`: plants on an unfired, mine-free cell of the active board. After the action, it pushes `{cell, remaining: MINE_FUSE (5), owner: active}` onto the flat `mines` list, which can hold any number of mines. The mine is drawn on board `owner` (`mineAt(p, cell)`).
    - After every action (shot, Pass or plant) that doesn't already win, `tickMines` counts **all** existing mines down by one. The mine just planted isn't counted. A mine at 0 blasts as its owner and can win the game for its owner.
@@ -93,6 +93,8 @@ The whole UI is one `App` component. Its template is a single inline string usin
 3. **Finished.** The winner modal appears (`winnerOpen`). **View results** reveals both fleets on the targeting grids (`displayShips` / `revealedShip`). `newGame()` resets everything; the `restart` modal asks for confirmation first.
 
 **Saving:** `save()` writes to `localStorage['ship-fighter-v1']` with `version: 6` (players, active, phase, playerNames, cards, mines, hints, hintActivated). The constructor loads the save only if `validSave()` passes and `version` is between 1 and 6. It adds `direction` to ships from older saves and keeps only valid mines (`validMine`) from `mines`, which also converts the old two-slot `[mine|null, mine|null]` shape. **If you change the saved shape, bump the save `version`, keep loading older versions, and update `validSave()`.** The UI tests rely on this: they put a `version: 6` state into localStorage to start in a known battle position.
+
+**Cards on/off:** `cardsOn` is saved separately in `localStorage['ship-fighter-cards']` (`on`/`off`, default on). `card`, `hint` and `mineAt()` are views that show a single shot, no hint and no mines while it is off; `cards`, `hints` and `mines` keep their real values, and `tickMines` is skipped. The `.card-slot` isn't rendered, and `main.battle.no-cards` centres the inactive board.
 
 **Battle layout** (end of `styles.css`, CSS grid areas on `main.battle`): the card (`.card-slot`) is a sibling of the two `.playfield`s and `.controls`, not inside a board.
 - Portrait: board 0 on top, controls, board 1 below (positions never change). The active board's row is 1.65fr and the board is centred. The inactive board's row is shared with the card (`"b1 card"`, or `"b0 card"` under `.red`), and the inactive board is left-aligned.

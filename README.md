@@ -55,6 +55,8 @@ At the start of battle, each player receives a random card for their turn. **70%
 
 The active player's grid is larger, with their current card beside it; only the active card is shown. Card faces use an illustration and title. The existing action button performs the selected card's action and reads **Pass** for a Block card.
 
+**Prefer the classic game?** Tap the card button next to the speaker in the header to turn cards off: every turn is then a single shot and no card is shown. A card with a prohibited sign means cards are off. You can switch at any time; mines already planted are hidden and paused until cards are back on.
+
 ### 4. Sink the whole fleet
 
 The first player to hit **all 17 cells** of the opposing fleet wins. Choose **View results** to reveal both opposing fleets on the targeting grids, including the cells the losing player never found. Each complete hull keeps its outline; pale markings inside the hull show which individual cells were hit. Want a rematch? Press **New Game** and confirm the restart.

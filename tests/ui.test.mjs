@@ -158,3 +158,31 @@ test('block card disables targeting and Pass hands the turn over immediately',as
  assert.equal(await page.locator('.block-message').count(),0);
  await context.close();
 });
+
+test('cards toggle switches to single shots only, pauses mines and restores the same card',async()=>{
+ const {page,context}=await openGame('block','hint',{mines:[{cell:99,remaining:2,owner:0}]});
+ const toggle=page.locator('.header-actions .cards-toggle'),title=page.locator('.card-slot strong');
+ assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+ assert.equal(await title.textContent(),'Block');
+ await toggle.click();
+ await page.locator('.card-slot').waitFor({state:'detached'});
+ assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+ assert.equal(await page.locator('.mine-count').count(),0);
+ await toggle.click();
+ await page.locator('.card-slot .card-block').waitFor();
+ assert.equal(await page.locator('.mine-count').count(),1);
+ await toggle.click();
+ await cell(page,'.playfield.current','A1').click();
+ assert.equal(await page.locator('.playfield.current .cell.target').count(),1);
+ await confirm(page).click();
+ await page.locator('.app.red').waitFor();
+ assert.equal(await page.locator('.card-slot').count(),0);
+ assert.equal(await page.locator('.hint-row,.hint-column').count(),0);
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ship-fighter-v1')));
+ assert.deepEqual(Object.keys(saved.players[0].shots),['0']);
+ assert.equal(saved.mines[0].remaining,2);
+ await page.reload();
+ await page.locator('.cards-toggle[aria-pressed="false"]').waitFor();
+ assert.equal(await page.locator('.card-slot').count(),0);
+ await context.close();
+});
