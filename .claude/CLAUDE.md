@@ -20,7 +20,7 @@ Guide for Claude Code when working in this repository. Player-facing rules live 
 | `npm run test:ui` | Playwright browser tests (`tests/ui.test.mjs`). They start `npm start` themselves. Playwright isn't a dependency: install it with `npm install --no-save playwright && npx playwright install chromium`. |
 | `npm run audio:embed` | Regenerates `src/audio-assets.ts` from `src/audio/*.mp3`. |
 
-Pull-request CI (`.github/workflows/validate.yml`) runs unit tests, UI tests and a build. A push to `main` (`pages.yml`) runs unit tests, builds with `--base-href /<repo>/` and deploys to Pages.
+Every push to `main` runs validation (`.github/workflows/validate.yml`): unit tests, UI tests and a build. It runs alongside the deploy and doesn't block it. The same push (`pages.yml`) also runs unit tests, builds with `--base-href /<repo>/` and deploys to Pages.
 
 ## Source layout
 

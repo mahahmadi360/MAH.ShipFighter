@@ -1,7 +1,7 @@
-name: Validate pull requests
+name: Validate main
 on:
-  pull_request:
-    branches: [main, master]
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
